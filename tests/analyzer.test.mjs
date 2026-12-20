@@ -32,6 +32,12 @@ test('client-provided assets are not mistaken for deliverables', () => {
   assert.ok(!result.checklist.some(x => x.text === 'Deliver logo'));
 });
 
+test('named pages enter the deliverables checklist', () => {
+  const result = analyzeRequest('Please build a website with an online ordering page and a contact page.');
+  assert.ok(result.checklist.some(x => x.text === 'Deliver online ordering page'));
+  assert.ok(result.checklist.some(x => x.text === 'Deliver contact page'));
+});
+
 test('all cited phrases are exact substrings and missing points have no citation', () => {
   const result = analyzeRequest('We need a 5 page website with a contact form by 30 Dec 2026. The budget is ₹45,000.');
   for (const item of [...result.confirmed, ...result.unclear]) assert.ok(result.source.includes(item.quote), `${item.label} has invalid evidence`);

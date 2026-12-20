@@ -2,6 +2,11 @@
 const DELIVERABLES = [
   ['website', /\b(?:website|web site)\b/gi],
   ['landing page', /\blanding page\b/gi],
+  ['online ordering page', /\bonline ordering page\b/gi],
+  ['about page', /\babout (?:us )?page\b/gi],
+  ['contact page', /\bcontact (?:us )?page\b/gi],
+  ['home page', /\bhome ?page\b/gi],
+  ['product page', /\bproduct page\b/gi],
   ['web app', /\bweb app(?:lication)?\b/gi],
   ['mobile app', /\bmobile app(?:lication)?\b/gi],
   ['logo', /\blogo\b/gi],
@@ -70,7 +75,7 @@ function scanTerms(source, parts, patterns, type, confirmed, unclear) {
         type,
         label: negative ? `No ${label}` : label,
         detail: uncertain ? `The request mentions ${label} tentatively.` : negative ? `The request explicitly excludes ${label}.` : `${label[0].toUpperCase()}${label.slice(1)} is stated.`,
-        quote: phrase,
+        quote: uncertain ? exact(source, part) : phrase,
         status: uncertain ? 'Unclear' : 'Confirmed',
         ...(uncertain ? { question: `Should ${label} be included, and what should it do?` } : {}),
       };
