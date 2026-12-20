@@ -1,4 +1,4 @@
-import { analyzeRequest } from './analyzer.mjs';
+import { analyzeRequest } from './analyzer.mjs?v=20261220-2';
 
 const $ = id => document.getElementById(id);
 const input = $('requestInput');
