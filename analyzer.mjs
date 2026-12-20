@@ -128,6 +128,7 @@ export function analyzeRequest(raw) {
   addMatch(source, parts, /\b(?:using|built (?:with|in)|use)\s+(?:react|vue|angular|wordpress|shopify|webflow|figma|next\.?js|node\.?js)\b/i, 'Technology', 'Constraint', confirmed, unclear);
   addMatch(source, parts, /\b(?:i|we|client)\s+(?:will|can|shall)\s+(?:provide|supply|send)\s+[^.,;\n]{3,65}/i, 'Client-provided materials', 'Responsibility', confirmed, unclear);
   addMatch(source, parts, /\b(?:you|developer|designer|agency)\s+(?:will|must|should)\s+(?:provide|write|create|deliver|design|build)\s+[^.,;\n]{3,65}/i, 'Builder responsibility', 'Responsibility', confirmed, unclear);
+  addMatch(source, parts, /\b(?:for|aimed at|target(?:ing)?|audience is)\s+(?:small businesses|students|parents|customers|clients|teams|freelancers|businesses|visitors|users|children|adults|professionals)\b/i, 'Target audience', 'Audience', confirmed, unclear);
 
   const all = [...confirmed, ...unclear];
   const has = (...terms) => all.some(item => terms.some(term => item.label.toLowerCase().includes(term) || item.quote?.toLowerCase().includes(term)));
@@ -139,7 +140,7 @@ export function analyzeRequest(raw) {
     { label: 'Core actions and features', type: 'Feature', when: digital && !confirmed.some(x => x.type === 'Feature'), question: 'What must visitors be able to do on the site or app?', priority: 2 },
     { label: 'Content and assets', type: 'Responsibility', when: !hasConfirmed('client-provided materials'), question: 'Who will supply the text, images, logo, and other content?', priority: 3 },
     { label: 'Delivery date', type: 'Date', when: !hasConfirmed('deadline'), question: 'What is the exact delivery date?', priority: 4 },
-    { label: 'Target audience', type: 'Scope', when: !/\b(?:for|aimed at|target(?:ing)?|audience is)\s+(?:small businesses|students|parents|customers|clients|teams|freelancers|businesses|visitors|users|children|adults|professionals)\b/i.test(source), question: 'Who is the main audience for this project?', priority: 5 },
+    { label: 'Target audience', type: 'Scope', when: !hasConfirmed('target audience'), question: 'Who is the main audience for this project?', priority: 5 },
     { label: 'Approval criteria', type: 'Acceptance', when: !/\b(?:approved? when|done when|success means|acceptance criteria|sign[ -]?off)\b/i.test(source), question: 'What must be true for you to approve the final delivery?', priority: 6 },
     { label: 'Budget', type: 'Constraint', when: !hasConfirmed('budget'), question: 'What budget or price range should the work fit?', priority: 7 },
   ];
@@ -162,7 +163,7 @@ export function analyzeRequest(raw) {
     'PROJECT BRIEF · DRAFT',
     '',
     `Deliverable: ${deliverables.length ? deliverables.map(x => x.label).join(', ') : 'To be confirmed'}`,
-    `Audience: ${missing.some(x => x.label === 'Target audience') ? 'To be confirmed' : 'See original request'}`,
+    `Audience: ${confirmed.find(x => x.label === 'Target audience')?.quote ?? 'To be confirmed'}`,
     `Deadline: ${confirmed.find(x => x.type === 'Date')?.quote ?? 'To be confirmed'}`,
     `Budget: ${confirmed.find(x => x.label === 'Budget')?.quote ?? 'To be confirmed'}`,
     '',

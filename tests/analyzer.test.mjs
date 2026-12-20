@@ -38,6 +38,13 @@ test('named pages enter the deliverables checklist', () => {
   assert.ok(result.checklist.some(x => x.text === 'Deliver contact page'));
 });
 
+test('stated audience enters the brief with evidence', () => {
+  const result = analyzeRequest('Build a website for small businesses.');
+  assert.ok(result.confirmed.some(x => x.label === 'Target audience' && x.quote === 'for small businesses'));
+  assert.ok(result.brief.includes('Audience: for small businesses'));
+  assert.ok(!result.missing.some(x => x.label === 'Target audience'));
+});
+
 test('all cited phrases are exact substrings and missing points have no citation', () => {
   const result = analyzeRequest('We need a 5 page website with a contact form by 30 Dec 2026. The budget is ₹45,000.');
   for (const item of [...result.confirmed, ...result.unclear]) assert.ok(result.source.includes(item.quote), `${item.label} has invalid evidence`);
