@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const input = $('requestInput');
 let current = null;
 let toastTimer;
+const selectedInterpretations = new Map();
 
 const example = `Hi! We need a modern website for our bakery, ideally 5 pages. Please add a contact form and an online ordering page. I can provide the logo and product photos. Maybe include a booking feature too. We need it quickly, and the budget is ₹45,000.`;
 
@@ -29,6 +30,34 @@ function renderReviewItem(item) {
   line.append(element('strong', '', item.label), element('span', 'item-type', item.type));
   card.append(line, element('p', '', item.detail));
   if (item.quote) card.append(element('div', 'evidence', `“${item.quote}”`));
+  if (item.status === 'Unclear' && item.choices?.length) {
+    const panel = element('div', 'interpretations');
+    panel.append(element('strong', 'interpretation-title', 'Possible interpretations · ask the client to choose'));
+    const options = element('div', 'interpretation-options');
+    item.choices.forEach(choice => {
+      const button = element('button', 'interpretation-choice', choice);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        options.querySelectorAll('button').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+        const subject = item.type === 'Wording' ? `“${item.quote}”` : item.label;
+        const question = `Is ${choice.toLowerCase()} what you want for ${subject}? Please confirm or suggest another option.`;
+        let target = selectedInterpretations.get(item.id);
+        if (!target) target = [...$('questionItems').querySelectorAll('textarea')].find(editor => editor.value === item.question);
+        if (!target) {
+          $('questionItems').append(row('question', question));
+          target = $('questionItems').lastElementChild.querySelector('textarea');
+        } else target.value = question;
+        selectedInterpretations.set(item.id, target);
+        renumberQuestions();
+        if ($('messageEditor').dataset.dirty !== 'true') updateClientMessage();
+        showToast('Choice added as a question for the client');
+      });
+      options.append(button);
+    });
+    panel.append(options);
+    card.append(panel);
+  }
   return card;
 }
 
@@ -111,6 +140,7 @@ function renderCategories(result) {
 
 function render(result) {
   current = result;
+  selectedInterpretations.clear();
   $('emptyState').hidden = true;
   $('results').hidden = false;
   $('sourcePanel').hidden = false;
@@ -148,6 +178,7 @@ function updateClientMessage() {
   $('messageEditor').value = questions
     ? `Hi,\n\nThanks for sending the project request. Before I begin, could you please clarify a few details?\n\n${questions}\n\nOnce I have your answers, I can confirm the scope and next steps.\n\nThanks!`
     : 'Hi,\n\nThanks for the project request. Could you confirm the remaining details before I begin?\n\nThanks!';
+  $('messageEditor').dataset.dirty = 'false';
 }
 
 function allText() {
@@ -205,6 +236,7 @@ $('copyChecklistBtn').addEventListener('click', () => copyText(checklistText(), 
 $('copyQuestionsBtn').addEventListener('click', () => copyText(questionsText(), 'Questions'));
 $('copyAllBtn').addEventListener('click', () => copyText(allText(), 'Full review'));
 $('copyMessageBtn').addEventListener('click', () => copyText($('messageEditor').value, 'Client message'));
+$('messageEditor').addEventListener('input', () => { $('messageEditor').dataset.dirty = 'true'; });
 $('refreshMessageBtn').addEventListener('click', () => { updateClientMessage(); showToast('Message updated from your questions'); });
 $('downloadBtn').addEventListener('click', () => {
   if (!current) return;

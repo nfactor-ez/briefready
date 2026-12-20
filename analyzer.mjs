@@ -35,14 +35,14 @@ const FEATURES = [
 ];
 
 const VAGUE = [
-  ['modern', /\bmodern\b/gi, 'What design references or examples define “modern” for you?'],
-  ['simple', /\b(?:simple|easy|user[ -]?friendly)\b/gi, 'What should feel simple to the user, and how will we check it?'],
-  ['quickly', /\b(?:quickly|soon|asap|urgent|fast)\b/gi, 'What exact delivery date and time do you need?'],
-  ['professional', /\bprofessional\b/gi, 'What examples match the professional style you want?'],
-  ['clean', /\bclean\b/gi, 'What visual examples match “clean” for you?'],
-  ['affordable', /\b(?:affordable|cheap|low[ -]?cost)\b/gi, 'What budget range should the work fit?'],
-  ['etc.', /\betc\.?\b/gi, 'What other items are included in “etc.”?'],
-  ['and more', /\band more\b/gi, 'What additional items are included?'],
+  ['modern', /\bmodern\b/gi, 'What design references or examples define “modern” for you?', ['A minimal layout', 'A bold visual style', 'A reference site you share']],
+  ['simple', /\b(?:simple|easy|user[ -]?friendly)\b/gi, 'What should feel simple to the user, and how will we check it?', ['Fewer steps for users', 'A minimal visual style', 'Fewer features']],
+  ['quickly', /\b(?:quickly|soon|asap|urgent|fast)\b/gi, 'What exact delivery date and time do you need?', ['A fixed calendar date', 'A phased first version', 'A date we agree together']],
+  ['professional', /\bprofessional\b/gi, 'What examples match the professional style you want?', ['A formal corporate style', 'A style typical of your industry', 'A reference you share']],
+  ['clean', /\bclean\b/gi, 'What visual examples match “clean” for you?', ['More white space', 'A limited color palette', 'Simpler navigation']],
+  ['affordable', /\b(?:affordable|cheap|low[ -]?cost)\b/gi, 'What budget range should the work fit?', ['A fixed total budget', 'A smaller first version', 'Phased delivery']],
+  ['etc.', /\betc\.?\b/gi, 'What other items are included in “etc.”?', ['More deliverables', 'More features', 'No extra items']],
+  ['and more', /\band more\b/gi, 'What additional items are included?', ['More deliverables', 'More features', 'No extra items']],
 ];
 
 const HEDGE = /\b(?:maybe|perhaps|possibly|might|could|if possible|optional|not sure|considering|probably)\b/i;
@@ -77,7 +77,7 @@ function scanTerms(source, parts, patterns, type, confirmed, unclear) {
         detail: uncertain ? `The request mentions ${label} tentatively.` : negative ? `The request explicitly excludes ${label}.` : `${label[0].toUpperCase()}${label.slice(1)} is stated.`,
         quote: uncertain || negative ? exact(source, part) : phrase,
         status: uncertain ? 'Unclear' : 'Confirmed',
-        ...(uncertain ? { question: `Should ${label} be included, and what should it do?` } : {}),
+        ...(uncertain ? { question: `Should ${label} be included, and what should it do?`, choices: ['Include in the first version', 'Move to a later phase', 'Leave it out'] } : {}),
       };
       addUnique(uncertain ? unclear : confirmed, item);
     }
@@ -96,6 +96,7 @@ function addMatch(source, parts, regex, label, type, confirmed, unclear) {
       detail: HEDGE.test(part) ? 'This detail is tentative.' : `${label} is stated in the request.`,
       quote: phrase,
       status: HEDGE.test(part) ? 'Unclear' : 'Confirmed',
+      ...(HEDGE.test(part) ? { choices: ['Include as stated', 'Revise the detail', 'Leave it out'] } : {}),
     });
   }
 }
@@ -112,12 +113,12 @@ export function analyzeRequest(raw) {
   scanTerms(source, parts, DELIVERABLES, 'Deliverable', confirmed, unclear);
   scanTerms(source, parts, FEATURES, 'Feature', confirmed, unclear);
 
-  for (const [label, pattern, question] of VAGUE) {
+  for (const [label, pattern, question, choices] of VAGUE) {
     pattern.lastIndex = 0;
     const match = pattern.exec(source);
     if (match) addUnique(unclear, {
       id: `vague-${label}`, type: 'Wording', label: `“${match[0]}” needs a definition`,
-      detail: question, quote: exact(source, match[0]), status: 'Unclear', question,
+      detail: question, quote: exact(source, match[0]), status: 'Unclear', question, choices,
     });
   }
 
@@ -142,7 +143,7 @@ export function analyzeRequest(raw) {
         id: 'deliverable-direct-request', type: 'Deliverable', label,
         detail: uncertain ? 'This requested output is tentative.' : 'This output is directly requested.',
         quote: exact(source, match[0]), status: uncertain ? 'Unclear' : 'Confirmed',
-        ...(uncertain ? { question: `Should ${label} be included in the final delivery?` } : {}),
+        ...(uncertain ? { question: `Should ${label} be included in the final delivery?`, choices: ['Include in the first version', 'Move to a later phase', 'Leave it out'] } : {}),
       });
       break;
     }

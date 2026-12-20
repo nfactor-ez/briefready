@@ -9,6 +9,8 @@ test('vague website request preserves evidence and leaves decisions open', () =>
   assert.ok(result.confirmed.some(x => x.label === 'website' && x.quote === 'website'));
   assert.ok(result.unclear.some(x => x.quote === 'modern'));
   assert.ok(result.unclear.some(x => x.quote === 'quickly'));
+  assert.ok(result.unclear.find(x => x.quote === 'modern').choices.length >= 2);
+  assert.ok(!result.brief.includes('A minimal layout'));
   assert.ok(result.missing.some(x => x.label === 'Pages or screens'));
   assert.ok(result.brief.includes('To be confirmed'));
   assert.ok(result.checklist.some(x => x.text === 'Deliver website'));

@@ -1,6 +1,6 @@
 # BriefReady
 
-BriefReady turns one pasted client request into an editable project brief. It separates what the client stated from vague wording and unanswered decisions, shows exact source phrases, and provides a deliverables checklist and prioritized questions. Results are automatically grouped into filterable categories. A ready-to-send client message and plain-text download make the review easy to share.
+BriefReady turns one pasted client request into an editable project brief. It separates what the client stated from vague wording and unanswered decisions, shows exact source phrases, and provides a deliverables checklist and prioritized questions. Results are automatically grouped into filterable categories. Unclear points show possible interpretations; selecting one turns it into a question for the client and does not treat it as confirmed. A ready-to-send client message and plain-text download make the review easy to share.
 
 ## Run locally
 
