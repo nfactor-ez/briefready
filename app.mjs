@@ -1,0 +1,167 @@
+import { analyzeRequest } from './analyzer.mjs';
+
+const $ = id => document.getElementById(id);
+const input = $('requestInput');
+let current = null;
+let toastTimer;
+
+const example = `Hi! We need a modern website for our bakery, ideally 5 pages. Please add a contact form and an online ordering page. I can provide the logo and product photos. Maybe include a booking feature too. We need it quickly, and the budget is ₹45,000.`;
+
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderReviewItem(item) {
+  const card = element('article', `review-item ${item.status.toLowerCase()}`);
+  const line = element('div', 'item-line');
+  line.append(element('strong', '', item.label), element('span', 'item-type', item.type));
+  card.append(line, element('p', '', item.detail));
+  if (item.quote) card.append(element('div', 'evidence', `“${item.quote}”`));
+  return card;
+}
+
+function renderGroup(id, items, emptyMessage) {
+  const container = $(id);
+  container.replaceChildren();
+  if (!items.length) container.append(element('p', 'empty-list', emptyMessage));
+  else items.forEach(item => container.append(renderReviewItem(item)));
+}
+
+function row(kind, text, checked = false) {
+  const wrap = element('div', 'editable-row');
+  if (kind === 'checklist') {
+    const check = element('input');
+    check.type = 'checkbox';
+    check.checked = checked;
+    check.setAttribute('aria-label', `Mark ${text || 'item'} complete`);
+    wrap.append(check);
+  } else {
+    wrap.append(element('span', 'question-number', String($('questionItems').children.length + 1).padStart(2, '0')));
+  }
+  const editor = element('textarea');
+  editor.value = text;
+  editor.rows = 2;
+  editor.setAttribute('aria-label', kind === 'checklist' ? 'Edit checklist item' : 'Edit client question');
+  const remove = element('button', '', '×');
+  remove.type = 'button';
+  remove.setAttribute('aria-label', `Remove ${kind} item`);
+  remove.addEventListener('click', () => { wrap.remove(); if (kind === 'question') renumberQuestions(); });
+  wrap.append(editor, remove);
+  return wrap;
+}
+
+function renumberQuestions() {
+  [...$('questionItems').children].forEach((item, index) => {
+    item.querySelector('.question-number').textContent = String(index + 1).padStart(2, '0');
+  });
+}
+
+function renderEditableLists(result) {
+  const checks = $('checklistItems');
+  checks.replaceChildren();
+  if (!result.checklist.length) checks.append(row('checklist', 'To be confirmed: specific deliverable'));
+  else result.checklist.forEach(item => checks.append(row('checklist', item.text, item.checked)));
+  const questions = $('questionItems');
+  questions.replaceChildren();
+  result.questions.forEach(item => questions.append(row('question', item.text)));
+  renumberQuestions();
+}
+
+function render(result) {
+  current = result;
+  $('emptyState').hidden = true;
+  $('results').hidden = false;
+  $('sourcePanel').hidden = false;
+  $('sourceQuote').textContent = result.source;
+  $('confirmedCount').textContent = result.confirmed.length;
+  $('unclearCount').textContent = result.unclear.length;
+  $('missingCount').textContent = result.missing.length;
+  renderGroup('confirmedItems', result.confirmed, 'No explicit details identified. Ask the client to name the deliverable.');
+  renderGroup('unclearItems', result.unclear, 'No vague or tentative wording found.');
+  renderGroup('missingItems', result.missing, 'No common gaps identified. Check the request with the client.');
+  $('briefEditor').value = result.brief;
+  renderEditableLists(result);
+  $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function listValues(id) {
+  return [...$(id).querySelectorAll('textarea')].map(editor => editor.value.trim()).filter(Boolean);
+}
+
+function checklistText() {
+  return [...$('checklistItems').children].map(row => {
+    const text = row.querySelector('textarea')?.value.trim();
+    return text ? `- [${row.querySelector('input[type=checkbox]')?.checked ? 'x' : ' '}] ${text}` : null;
+  }).filter(Boolean).join('\n');
+}
+
+function questionsText() {
+  return listValues('questionItems').map((text, index) => `${index + 1}. ${text}`).join('\n');
+}
+
+function allText() {
+  if (!current) return '';
+  const evidence = (items, label) => `${label}\n${items.map(x => `- ${x.label}${x.quote ? ` (source: “${x.quote}”)` : ''}`).join('\n') || '- None identified'}`;
+  return [
+    'BRIEFREADY · PROJECT REQUEST REVIEW',
+    '', 'ORIGINAL REQUEST', current.source,
+    '', evidence(current.confirmed, 'CONFIRMED'),
+    '', evidence(current.unclear, 'UNCLEAR'),
+    '', evidence(current.missing, 'MISSING'),
+    '', $('briefEditor').value.trim(),
+    '', 'DELIVERABLES CHECKLIST', checklistText(),
+    '', 'QUESTIONS FOR THE CLIENT', questionsText(),
+  ].join('\n');
+}
+
+async function copyText(value, label) {
+  if (!value.trim()) return showToast('There is nothing to copy yet.');
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast(`${label} copied`);
+  } catch {
+    const helper = element('textarea');
+    helper.value = value;
+    helper.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    document.body.append(helper);
+    helper.select();
+    const success = document.execCommand('copy');
+    helper.remove();
+    showToast(success ? `${label} copied` : 'Copy failed. Select the text and copy it manually.');
+  }
+}
+
+function runReview() {
+  $('inputError').hidden = true;
+  try { render(analyzeRequest(input.value)); }
+  catch (error) {
+    $('inputError').textContent = error.message;
+    $('inputError').hidden = false;
+    input.focus();
+  }
+}
+
+input.addEventListener('input', () => {
+  $('charCount').textContent = `${input.value.length.toLocaleString()} / 12,000`;
+  $('inputError').hidden = true;
+  if (current && input.value.trim() !== current.source) $('reviewBtn').firstElementChild.textContent = 'Review updated request';
+});
+$('sampleBtn').addEventListener('click', () => { input.value = example; input.dispatchEvent(new Event('input')); input.focus(); });
+$('reviewBtn').addEventListener('click', runReview);
+$('copyBriefBtn').addEventListener('click', () => copyText($('briefEditor').value, 'Brief'));
+$('copyChecklistBtn').addEventListener('click', () => copyText(checklistText(), 'Checklist'));
+$('copyQuestionsBtn').addEventListener('click', () => copyText(questionsText(), 'Questions'));
+$('copyAllBtn').addEventListener('click', () => copyText(allText(), 'Full review'));
+$('addChecklistBtn').addEventListener('click', () => { $('checklistItems').append(row('checklist', '')); $('checklistItems').lastElementChild.querySelector('textarea').focus(); });
+$('addQuestionBtn').addEventListener('click', () => { $('questionItems').append(row('question', '')); $('questionItems').lastElementChild.querySelector('textarea').focus(); });

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ef">
+  <meta name="description" content="Turn a client request into an evidence-backed, editable project brief.">
+  <title>BriefReady — clarity before the build</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="BriefReady home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Brief<span class="brand-light">Ready</span></span></a>
+      <div class="header-right"><span class="header-note">From request to a brief you can trust</span><span class="version-pill">BETA · ROUND 2</span></div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> CLARITY BEFORE THE BUILD</div>
+          <h1 id="hero-title">Good projects start with <em>better questions.</em></h1>
+          <p>Paste a client request. BriefReady pulls out what is actually stated, points to wording that needs clarification, and turns the gaps into a brief you can edit and send.</p>
+          <div class="hero-micro"><span class="micro-dot"></span> No account needed <span class="micro-sep">/</span> Your request stays in this browser</div>
+        </div>
+        <div class="hero-graphic" aria-hidden="true">
+          <div class="graphic-orbit orbit-one"></div><div class="graphic-orbit orbit-two"></div>
+          <div class="graphic-center"><div class="graphic-document"><span></span><span></span><span></span><span></span></div></div>
+          <div class="graphic-tag tag-one"><span class="tag-dot green"></span> Confirmed</div>
+          <div class="graphic-tag tag-two"><span class="tag-dot yellow"></span> Unclear</div>
+          <div class="graphic-tag tag-three"><span class="tag-dot coral"></span> Missing</div>
+          <div class="graphic-star star-one">✳</div><div class="graphic-star star-two">✦</div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Brief review workspace">
+        <div class="workspace-heading"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Turn the request into a plan</h2></div><p>One request at a time. Every “confirmed” point links back to the client’s words.</p></div>
+        <div class="workspace-grid">
+          <aside class="input-column">
+            <div class="panel request-panel">
+              <div class="panel-top"><span class="step-icon">01</span><div><div class="overline">START HERE</div><h3>Paste the project request</h3></div></div>
+              <label for="requestInput" class="field-label">Client's original message</label>
+              <textarea id="requestInput" placeholder="For example: Build a modern website quickly. We need a contact form, and I can provide the logo. Maybe add a booking feature too."></textarea>
+              <div class="input-meta"><button id="sampleBtn" class="text-button" type="button">Try an example request <span aria-hidden="true">↗</span></button><span id="charCount">0 / 12,000</span></div>
+              <p id="inputError" class="input-error" role="alert" hidden></p>
+              <button id="reviewBtn" class="primary-button" type="button"><span>Review request</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+              <div class="input-privacy"><span class="privacy-icon" aria-hidden="true">◉</span><span>Processed in your browser. Nothing is uploaded or saved.</span></div>
+            </div>
+            <div id="sourcePanel" class="panel source-panel" hidden>
+              <div class="panel-top small"><span class="step-icon pale">↳</span><div><div class="overline">SOURCE TEXT</div><h3>Original request</h3></div></div>
+              <blockquote id="sourceQuote"></blockquote>
+              <p>This is the wording used for the review. Check it before sending anything to the client.</p>
+            </div>
+          </aside>
+
+          <div class="results-column">
+            <div id="emptyState" class="empty-state panel">
+              <div class="empty-illustration" aria-hidden="true"><div class="empty-paper"><i></i><i></i><i></i></div><div class="empty-badge">?</div></div>
+              <div class="section-kicker">A CLEARER START</div><h3>Your review will appear here</h3>
+              <p>Paste a project request or try the example. You’ll get a source-backed review, a draft brief, a checklist, and questions for the client.</p>
+              <div class="empty-steps"><span><b>01</b> Find stated details</span><span><b>02</b> Expose open decisions</span><span><b>03</b> Build the brief</span></div>
+            </div>
+
+            <div id="results" hidden>
+              <div class="result-intro"><div><div class="section-kicker">REQUEST REVIEW</div><h2>What do we know?</h2><p>Read the evidence before using the draft brief.</p></div><button id="copyAllBtn" class="secondary-button" type="button">Copy everything <span aria-hidden="true">↗</span></button></div>
+              <div class="score-row" aria-label="Review summary"><div class="score-item confirmed-score"><strong id="confirmedCount">0</strong><span>Confirmed</span></div><div class="score-item unclear-score"><strong id="unclearCount">0</strong><span>Unclear</span></div><div class="score-item missing-score"><strong id="missingCount">0</strong><span>Missing</span></div><div class="score-caption">Only stated details enter the draft brief.<br>Open decisions stay marked for the client.</div></div>
+              <div class="review-sections">
+                <section class="review-group" aria-labelledby="confirmedTitle"><div class="group-heading"><span class="group-number">01</span><div><h3 id="confirmedTitle">Confirmed by the request</h3><p>Details directly stated by the client</p></div><span class="status-indicator confirmed-indicator">CONFIRMED</span></div><div id="confirmedItems" class="item-list"></div></section>
+                <section class="review-group" aria-labelledby="unclearTitle"><div class="group-heading"><span class="group-number">02</span><div><h3 id="unclearTitle">Wording to clarify</h3><p>Terms or tentative ideas that can mean different things</p></div><span class="status-indicator unclear-indicator">UNCLEAR</span></div><div id="unclearItems" class="item-list"></div></section>
+                <section class="review-group" aria-labelledby="missingTitle"><div class="group-heading"><span class="group-number">03</span><div><h3 id="missingTitle">Decisions still missing</h3><p>Important details the request does not settle</p></div><span class="status-indicator missing-indicator">MISSING</span></div><div id="missingItems" class="item-list"></div></section>
+              </div>
+
+              <section class="output-panel brief-panel" aria-labelledby="briefTitle"><div class="output-heading"><div><span class="section-kicker">READY TO REFINE</span><h2 id="briefTitle">Draft project brief</h2><p>Edit the text before sharing it.</p></div><button id="copyBriefBtn" class="secondary-button" type="button">Copy brief ↗</button></div><label class="sr-only" for="briefEditor">Edit draft project brief</label><textarea id="briefEditor" class="brief-editor" spellcheck="true"></textarea></section>
+              <div class="output-grid"><section class="output-panel" aria-labelledby="checklistTitle"><div class="output-heading compact"><div><span class="section-kicker">DELIVERABLES</span><h2 id="checklistTitle">Build checklist</h2></div><button id="copyChecklistBtn" class="icon-copy" type="button" aria-label="Copy checklist">↗</button></div><p class="output-hint">Only items clearly named in the request are added here.</p><div id="checklistItems" class="editable-list"></div><button id="addChecklistBtn" class="add-button" type="button">+ Add a checklist item</button></section>
+              <section class="output-panel" aria-labelledby="questionsTitle"><div class="output-heading compact"><div><span class="section-kicker">NEXT CONVERSATION</span><h2 id="questionsTitle">Ask the client</h2></div><button id="copyQuestionsBtn" class="icon-copy" type="button" aria-label="Copy client questions">↗</button></div><p class="output-hint">Start with the questions that change the scope most.</p><div id="questionItems" class="editable-list"></div><button id="addQuestionBtn" class="add-button" type="button">+ Add a question</button></section></div>
+              <div class="method-note"><span>✳</span><p><b>Review before you send.</b> BriefReady checks phrases in the text you pasted. It may miss details or interpret context imperfectly; the client makes the final call.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

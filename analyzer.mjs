@@ -1,0 +1,175 @@
+// BriefReady's local extraction engine. It never invents a cited phrase.
+const DELIVERABLES = [
+  ['website', /\b(?:website|web site)\b/gi],
+  ['landing page', /\blanding page\b/gi],
+  ['web app', /\bweb app(?:lication)?\b/gi],
+  ['mobile app', /\bmobile app(?:lication)?\b/gi],
+  ['logo', /\blogo\b/gi],
+  ['dashboard', /\bdashboard\b/gi],
+  ['portfolio', /\bportfolio\b/gi],
+  ['online store', /\b(?:online store|e-?commerce (?:site|store))\b/gi],
+  ['presentation', /\b(?:presentation|slide deck|pitch deck)\b/gi],
+  ['brochure', /\bbrochure\b/gi],
+  ['branding', /\bbrand(?:ing| identity)\b/gi],
+];
+
+const FEATURES = [
+  ['contact form', /\bcontact form\b/gi],
+  ['booking', /\b(?:booking|appointment schedul(?:e|ing))\b/gi],
+  ['payments', /\b(?:payments?|checkout|payment gateway)\b/gi],
+  ['login', /\b(?:log[ -]?in|sign[ -]?up|user accounts?)\b/gi],
+  ['search', /\bsearch (?:bar|feature|function|field)\b/gi],
+  ['blog', /\bblog\b/gi],
+  ['CMS', /\b(?:cms|content management system)\b/gi],
+  ['chat', /\b(?:live chat|chatbot)\b/gi],
+  ['gallery', /\b(?:gallery|image carousel)\b/gi],
+  ['newsletter', /\bnewsletter\b/gi],
+  ['admin panel', /\badmin (?:panel|dashboard)\b/gi],
+  ['online ordering', /\b(?:online ordering|online orders?|order online)\b/gi],
+  ['multilingual support', /\b(?:multilingual|multiple languages)\b/gi],
+];
+
+const VAGUE = [
+  ['modern', /\bmodern\b/gi, 'What design references or examples define “modern” for you?'],
+  ['simple', /\b(?:simple|easy|user[ -]?friendly)\b/gi, 'What should feel simple to the user, and how will we check it?'],
+  ['quickly', /\b(?:quickly|soon|asap|urgent|fast)\b/gi, 'What exact delivery date and time do you need?'],
+  ['professional', /\bprofessional\b/gi, 'What examples match the professional style you want?'],
+  ['clean', /\bclean\b/gi, 'What visual examples match “clean” for you?'],
+  ['affordable', /\b(?:affordable|cheap|low[ -]?cost)\b/gi, 'What budget range should the work fit?'],
+  ['etc.', /\betc\.?\b/gi, 'What other items are included in “etc.”?'],
+  ['and more', /\band more\b/gi, 'What additional items are included?'],
+];
+
+const HEDGE = /\b(?:maybe|perhaps|possibly|might|could|if possible|optional|not sure|considering|probably)\b/i;
+const NEGATION = /\b(?:no|without|do not|don't|does not|doesn't|not required|exclude)\b/i;
+
+function segments(source) {
+  return source.split(/(?<=[.!?])\s+|[\r\n]+|\s*[;•]\s*/u).map(s => s.trim()).filter(Boolean);
+}
+
+function addUnique(list, item) {
+  if (!list.some(existing => existing.label.toLowerCase() === item.label.toLowerCase() && existing.status === item.status)) list.push(item);
+}
+
+function exact(source, value) {
+  return value && source.includes(value) ? value : null;
+}
+
+function scanTerms(source, parts, patterns, type, confirmed, unclear) {
+  for (const [label, pattern] of patterns) {
+    for (const part of parts) {
+      pattern.lastIndex = 0;
+      const match = pattern.exec(part);
+      if (!match) continue;
+      if (type === 'Deliverable' && /\b(?:i|we|client)\s+(?:can|will|shall)\s+(?:provide|send|supply)\b/i.test(part)) continue;
+      const phrase = exact(source, match[0]);
+      const uncertain = HEDGE.test(part);
+      const negative = NEGATION.test(part.slice(Math.max(0, match.index - 18), match.index));
+      const item = {
+        id: `${type}-${label.replace(/\W+/g, '-')}`,
+        type,
+        label: negative ? `No ${label}` : label,
+        detail: uncertain ? `The request mentions ${label} tentatively.` : negative ? `The request explicitly excludes ${label}.` : `${label[0].toUpperCase()}${label.slice(1)} is stated.`,
+        quote: phrase,
+        status: uncertain ? 'Unclear' : 'Confirmed',
+        ...(uncertain ? { question: `Should ${label} be included, and what should it do?` } : {}),
+      };
+      addUnique(uncertain ? unclear : confirmed, item);
+    }
+  }
+}
+
+function addMatch(source, parts, regex, label, type, confirmed, unclear) {
+  for (const part of parts) {
+    regex.lastIndex = 0;
+    const match = regex.exec(part);
+    if (!match) continue;
+    const phrase = exact(source, match[0]);
+    addUnique(HEDGE.test(part) ? unclear : confirmed, {
+      id: `${type}-${label.replace(/\W+/g, '-')}`,
+      type, label: label === 'Deadline' ? `${label}: ${phrase}` : label,
+      detail: HEDGE.test(part) ? 'This detail is tentative.' : `${label} is stated in the request.`,
+      quote: phrase,
+      status: HEDGE.test(part) ? 'Unclear' : 'Confirmed',
+    });
+  }
+}
+
+export function analyzeRequest(raw) {
+  const source = String(raw ?? '').trim();
+  if (source.length < 12) throw new Error('Paste a project request with at least 12 characters.');
+  if (source.length > 12000) throw new Error('This request is too long. Please keep it under 12,000 characters.');
+  const parts = segments(source);
+  const confirmed = [];
+  const unclear = [];
+  const missing = [];
+
+  scanTerms(source, parts, DELIVERABLES, 'Deliverable', confirmed, unclear);
+  scanTerms(source, parts, FEATURES, 'Feature', confirmed, unclear);
+
+  for (const [label, pattern, question] of VAGUE) {
+    pattern.lastIndex = 0;
+    const match = pattern.exec(source);
+    if (match) addUnique(unclear, {
+      id: `vague-${label}`, type: 'Wording', label: `“${match[0]}” needs a definition`,
+      detail: question, quote: exact(source, match[0]), status: 'Unclear', question,
+    });
+  }
+
+  addMatch(source, parts, /\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:pages?|screens?)\b/i, 'Page or screen count', 'Scope', confirmed, unclear);
+  addMatch(source, parts, /\b(?:by|before|on|due(?: on)?|deadline(?: is)?)\s+(?:\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?|(?:next|this)\s+(?:monday|tuesday|wednesday|thursday|friday|week|month))\b/i, 'Deadline', 'Date', confirmed, unclear);
+  addMatch(source, parts, /\b(?:budget(?: is| of|:)?\s*|under\s*)(?:₹|\$|€|£)?\s*[\d,]+(?:\s*(?:k|lakh|lakhs|usd|inr))?\b/i, 'Budget', 'Constraint', confirmed, unclear);
+  addMatch(source, parts, /\b(?:responsive|mobile[ -]?friendly|works? on mobile)\b/i, 'Mobile support', 'Constraint', confirmed, unclear);
+  addMatch(source, parts, /\b(?:using|built (?:with|in)|use)\s+(?:react|vue|angular|wordpress|shopify|webflow|figma|next\.?js|node\.?js)\b/i, 'Technology', 'Constraint', confirmed, unclear);
+  addMatch(source, parts, /\b(?:i|we|client)\s+(?:will|can|shall)\s+(?:provide|supply|send)\s+[^.,;\n]{3,65}/i, 'Client-provided materials', 'Responsibility', confirmed, unclear);
+  addMatch(source, parts, /\b(?:you|developer|designer|agency)\s+(?:will|must|should)\s+(?:provide|write|create|deliver|design|build)\s+[^.,;\n]{3,65}/i, 'Builder responsibility', 'Responsibility', confirmed, unclear);
+
+  const all = [...confirmed, ...unclear];
+  const has = (...terms) => all.some(item => terms.some(term => item.label.toLowerCase().includes(term) || item.quote?.toLowerCase().includes(term)));
+  const hasConfirmed = (...terms) => confirmed.some(item => terms.some(term => item.label.toLowerCase().includes(term) || item.quote?.toLowerCase().includes(term)));
+  const digital = has('website', 'web app', 'mobile app', 'landing page', 'online store', 'dashboard', 'portfolio');
+
+  const candidates = [
+    { label: 'Pages or screens', type: 'Scope', when: digital && !hasConfirmed('page or screen count'), question: 'Which pages or screens are required, and what belongs on each one?', priority: 1 },
+    { label: 'Core actions and features', type: 'Feature', when: digital && !confirmed.some(x => x.type === 'Feature'), question: 'What must visitors be able to do on the site or app?', priority: 2 },
+    { label: 'Content and assets', type: 'Responsibility', when: !hasConfirmed('client-provided materials'), question: 'Who will supply the text, images, logo, and other content?', priority: 3 },
+    { label: 'Delivery date', type: 'Date', when: !hasConfirmed('deadline'), question: 'What is the exact delivery date?', priority: 4 },
+    { label: 'Target audience', type: 'Scope', when: !/\b(?:for|aimed at|target(?:ing)?|audience is)\s+(?:small businesses|students|parents|customers|clients|teams|freelancers|businesses|visitors|users|children|adults|professionals)\b/i.test(source), question: 'Who is the main audience for this project?', priority: 5 },
+    { label: 'Approval criteria', type: 'Acceptance', when: !/\b(?:approved? when|done when|success means|acceptance criteria|sign[ -]?off)\b/i.test(source), question: 'What must be true for you to approve the final delivery?', priority: 6 },
+    { label: 'Budget', type: 'Constraint', when: !hasConfirmed('budget'), question: 'What budget or price range should the work fit?', priority: 7 },
+  ];
+  for (const c of candidates.filter(x => x.when)) missing.push({
+    id: `missing-${c.label.toLowerCase().replace(/\W+/g, '-')}`, type: c.type,
+    label: c.label, detail: 'The request does not settle this decision.', quote: null,
+    status: 'Missing', question: c.question, priority: c.priority,
+  });
+
+  if (confirmed.length === 0) missing.unshift({ id: 'missing-deliverable', type: 'Deliverable', label: 'Specific deliverable', detail: 'No specific output was identified.', quote: null, status: 'Missing', question: 'What exactly should be delivered?', priority: 0 });
+
+  const dateQuestionAlreadyAsked = unclear.some(x => /\b(?:quickly|soon|asap|urgent|fast)\b/i.test(x.quote ?? ''));
+  const questions = [...unclear.filter(x => x.question).map((x, i) => ({ id: `question-unclear-${i}`, text: x.question, priority: 0 })), ...missing.filter(x => !(x.label === 'Delivery date' && dateQuestionAlreadyAsked)).map(x => ({ id: `question-${x.id}`, text: x.question, priority: x.priority }))]
+    .filter((q, i, a) => a.findIndex(other => other.text === q.text) === i)
+    .sort((a, b) => a.priority - b.priority).slice(0, 6);
+
+  const deliverables = confirmed.filter(x => x.type === 'Deliverable' && !x.label.startsWith('No '));
+  const facts = confirmed.filter(x => x.type !== 'Deliverable').map(x => `• ${x.label}${x.label.includes(':') ? '' : ` — ${x.quote}`}`);
+  const brief = [
+    'PROJECT BRIEF · DRAFT',
+    '',
+    `Deliverable: ${deliverables.length ? deliverables.map(x => x.label).join(', ') : 'To be confirmed'}`,
+    `Audience: ${missing.some(x => x.label === 'Target audience') ? 'To be confirmed' : 'See original request'}`,
+    `Deadline: ${confirmed.find(x => x.type === 'Date')?.quote ?? 'To be confirmed'}`,
+    `Budget: ${confirmed.find(x => x.label === 'Budget')?.quote ?? 'To be confirmed'}`,
+    '',
+    'Confirmed details',
+    facts.length ? facts.join('\n') : 'To be confirmed',
+    '',
+    'Open decisions',
+    missing.length || unclear.length ? [...unclear.map(x => `• ${x.label}: To be confirmed`), ...missing.map(x => `• ${x.label}: To be confirmed`)].join('\n') : 'None identified. Confirm with the client before starting.',
+  ].join('\n');
+
+  return { source, confirmed, unclear, missing, questions, brief,
+    checklist: deliverables.map((x, i) => ({ id: `check-${i}`, text: `Deliver ${x.label}`, checked: false, quote: x.quote })),
+    method: 'Local phrase and pattern review',
+  };
+}
