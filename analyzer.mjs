@@ -75,7 +75,7 @@ function scanTerms(source, parts, patterns, type, confirmed, unclear) {
         type,
         label: negative ? `No ${label}` : label,
         detail: uncertain ? `The request mentions ${label} tentatively.` : negative ? `The request explicitly excludes ${label}.` : `${label[0].toUpperCase()}${label.slice(1)} is stated.`,
-        quote: uncertain ? exact(source, part) : phrase,
+        quote: uncertain || negative ? exact(source, part) : phrase,
         status: uncertain ? 'Unclear' : 'Confirmed',
         ...(uncertain ? { question: `Should ${label} be included, and what should it do?` } : {}),
       };
