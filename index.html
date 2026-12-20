@@ -16,7 +16,6 @@
   <div class="page-shell">
     <header class="site-header">
       <a class="brand" href="./" aria-label="BriefReady home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Brief<span class="brand-light">Ready</span></span></a>
-      <div class="header-right"><span class="header-note">From request to a brief you can trust</span><span class="version-pill">BETA · ROUND 2</span></div>
     </header>
 
     <main>
@@ -25,7 +24,6 @@
           <div class="eyebrow"><span class="eyebrow-line"></span> CLARITY BEFORE THE BUILD</div>
           <h1 id="hero-title">Good projects start with <em>better questions.</em></h1>
           <p>Paste a client request. BriefReady pulls out what is actually stated, points to wording that needs clarification, and turns the gaps into a brief you can edit and send.</p>
-          <div class="hero-micro"><span class="micro-dot"></span> No account needed <span class="micro-sep">/</span> Your request stays in this browser</div>
         </div>
         <div class="hero-graphic" aria-hidden="true">
           <div class="graphic-orbit orbit-one"></div><div class="graphic-orbit orbit-two"></div>
@@ -66,8 +64,9 @@
             </div>
 
             <div id="results" hidden>
-              <div class="result-intro"><div><div class="section-kicker">REQUEST REVIEW</div><h2>What do we know?</h2><p>Read the evidence before using the draft brief.</p></div><button id="copyAllBtn" class="secondary-button" type="button">Copy everything <span aria-hidden="true">↗</span></button></div>
+              <div class="result-intro"><div><div class="section-kicker">REQUEST REVIEW</div><h2>What do we know?</h2><p>Read the evidence before using the draft brief.</p></div><div class="result-actions"><button id="downloadBtn" class="secondary-button" type="button">Download .txt ↓</button><button id="copyAllBtn" class="secondary-button" type="button">Copy everything <span aria-hidden="true">↗</span></button></div></div>
               <div class="score-row" aria-label="Review summary"><div class="score-item confirmed-score"><strong id="confirmedCount">0</strong><span>Confirmed</span></div><div class="score-item unclear-score"><strong id="unclearCount">0</strong><span>Unclear</span></div><div class="score-item missing-score"><strong id="missingCount">0</strong><span>Missing</span></div><div class="score-caption">Only stated details enter the draft brief.<br>Open decisions stay marked for the client.</div></div>
+              <div class="category-panel"><div class="category-title"><strong>Explore by category</strong><span>Automatically grouped from this request</span></div><div id="categoryFilters" class="category-filters" aria-label="Filter review by category"></div></div>
               <div class="review-sections">
                 <section class="review-group" aria-labelledby="confirmedTitle"><div class="group-heading"><span class="group-number">01</span><div><h3 id="confirmedTitle">Confirmed by the request</h3><p>Details directly stated by the client</p></div><span class="status-indicator confirmed-indicator">CONFIRMED</span></div><div id="confirmedItems" class="item-list"></div></section>
                 <section class="review-group" aria-labelledby="unclearTitle"><div class="group-heading"><span class="group-number">02</span><div><h3 id="unclearTitle">Wording to clarify</h3><p>Terms or tentative ideas that can mean different things</p></div><span class="status-indicator unclear-indicator">UNCLEAR</span></div><div id="unclearItems" class="item-list"></div></section>
@@ -77,6 +76,7 @@
               <section class="output-panel brief-panel" aria-labelledby="briefTitle"><div class="output-heading"><div><span class="section-kicker">READY TO REFINE</span><h2 id="briefTitle">Draft project brief</h2><p>Edit the text before sharing it.</p></div><button id="copyBriefBtn" class="secondary-button" type="button">Copy brief ↗</button></div><label class="sr-only" for="briefEditor">Edit draft project brief</label><textarea id="briefEditor" class="brief-editor" spellcheck="true"></textarea></section>
               <div class="output-grid"><section class="output-panel" aria-labelledby="checklistTitle"><div class="output-heading compact"><div><span class="section-kicker">DELIVERABLES</span><h2 id="checklistTitle">Build checklist</h2></div><button id="copyChecklistBtn" class="icon-copy" type="button" aria-label="Copy checklist">↗</button></div><p class="output-hint">Only items clearly named in the request are added here.</p><div id="checklistItems" class="editable-list"></div><button id="addChecklistBtn" class="add-button" type="button">+ Add a checklist item</button></section>
               <section class="output-panel" aria-labelledby="questionsTitle"><div class="output-heading compact"><div><span class="section-kicker">NEXT CONVERSATION</span><h2 id="questionsTitle">Ask the client</h2></div><button id="copyQuestionsBtn" class="icon-copy" type="button" aria-label="Copy client questions">↗</button></div><p class="output-hint">Start with the questions that change the scope most.</p><div id="questionItems" class="editable-list"></div><button id="addQuestionBtn" class="add-button" type="button">+ Add a question</button></section></div>
+              <section class="output-panel message-panel" aria-labelledby="messageTitle"><div class="output-heading"><div><span class="section-kicker">READY TO SEND</span><h2 id="messageTitle">Message for the client</h2><p>A short note built from the questions above. Edit it in your own words.</p></div><button id="copyMessageBtn" class="secondary-button" type="button">Copy message ↗</button></div><label class="sr-only" for="messageEditor">Edit client message</label><textarea id="messageEditor" class="brief-editor message-editor"></textarea><button id="refreshMessageBtn" class="add-button" type="button">↻ Update message from edited questions</button></section>
               <div class="method-note"><span>✳</span><p><b>Review before you send.</b> BriefReady checks phrases in the text you pasted. It may miss details or interpret context imperfectly; the client makes the final call.</p></div>
             </div>
           </div>

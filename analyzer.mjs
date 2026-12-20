@@ -130,6 +130,24 @@ export function analyzeRequest(raw) {
   addMatch(source, parts, /\b(?:you|developer|designer|agency)\s+(?:will|must|should)\s+(?:provide|write|create|deliver|design|build)\s+[^.,;\n]{3,65}/i, 'Builder responsibility', 'Responsibility', confirmed, unclear);
   addMatch(source, parts, /\b(?:for|aimed at|target(?:ing)?|audience is)\s+(?:small businesses|students|parents|customers|clients|teams|freelancers|businesses|visitors|users|children|adults|professionals)\b/i, 'Target audience', 'Audience', confirmed, unclear);
 
+  // A narrow fallback keeps unusual but directly requested outputs visible.
+  if (![...confirmed, ...unclear].some(x => x.type === 'Deliverable')) {
+    for (const part of parts) {
+      const match = /\b(?:build|create|make|design|develop|produce|deliver)\s+(?:me\s+)?(?:a|an|the)?\s*([^.!?;\n]{3,85})/i.exec(part);
+      if (!match) continue;
+      const label = match[1].trim();
+      if (/^(?:it|this|that)\b/i.test(label)) continue;
+      const uncertain = HEDGE.test(part);
+      addUnique(uncertain ? unclear : confirmed, {
+        id: 'deliverable-direct-request', type: 'Deliverable', label,
+        detail: uncertain ? 'This requested output is tentative.' : 'This output is directly requested.',
+        quote: exact(source, match[0]), status: uncertain ? 'Unclear' : 'Confirmed',
+        ...(uncertain ? { question: `Should ${label} be included in the final delivery?` } : {}),
+      });
+      break;
+    }
+  }
+
   const all = [...confirmed, ...unclear];
   const has = (...terms) => all.some(item => terms.some(term => item.label.toLowerCase().includes(term) || item.quote?.toLowerCase().includes(term)));
   const hasConfirmed = (...terms) => confirmed.some(item => terms.some(term => item.label.toLowerCase().includes(term) || item.quote?.toLowerCase().includes(term)));

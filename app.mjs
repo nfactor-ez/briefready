@@ -24,6 +24,7 @@ function element(tag, className, text) {
 
 function renderReviewItem(item) {
   const card = element('article', `review-item ${item.status.toLowerCase()}`);
+  card.dataset.category = item.type;
   const line = element('div', 'item-line');
   line.append(element('strong', '', item.label), element('span', 'item-type', item.type));
   card.append(line, element('p', '', item.detail));
@@ -70,12 +71,42 @@ function renumberQuestions() {
 function renderEditableLists(result) {
   const checks = $('checklistItems');
   checks.replaceChildren();
-  if (!result.checklist.length) checks.append(row('checklist', 'To be confirmed: specific deliverable'));
+  if (!result.checklist.length) checks.append(element('p', 'empty-list', 'No deliverable was stated clearly. Ask the client before adding one.'));
   else result.checklist.forEach(item => checks.append(row('checklist', item.text, item.checked)));
   const questions = $('questionItems');
   questions.replaceChildren();
   result.questions.forEach(item => questions.append(row('question', item.text)));
   renumberQuestions();
+}
+
+function filterCategory(category) {
+  document.querySelectorAll('.review-group').forEach(group => {
+    let visible = 0;
+    group.querySelectorAll('.review-item').forEach(item => {
+      item.hidden = category !== 'All' && item.dataset.category !== category;
+      if (!item.hidden) visible++;
+    });
+    group.hidden = category !== 'All' && visible === 0;
+  });
+  document.querySelectorAll('.category-filter').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
+}
+
+function renderCategories(result) {
+  const container = $('categoryFilters');
+  container.replaceChildren();
+  const items = [...result.confirmed, ...result.unclear, ...result.missing];
+  const counts = new Map();
+  for (const item of items) counts.set(item.type, (counts.get(item.type) || 0) + 1);
+  for (const [category, count] of [['All', items.length], ...counts]) {
+    const button = element('button', 'category-filter');
+    button.type = 'button';
+    button.dataset.category = category;
+    button.setAttribute('aria-pressed', String(category === 'All'));
+    button.append(document.createTextNode(category), element('b', '', String(count)));
+    button.addEventListener('click', () => filterCategory(category));
+    container.append(button);
+  }
+  filterCategory('All');
 }
 
 function render(result) {
@@ -90,8 +121,10 @@ function render(result) {
   renderGroup('confirmedItems', result.confirmed, 'No explicit details identified. Ask the client to name the deliverable.');
   renderGroup('unclearItems', result.unclear, 'No vague or tentative wording found.');
   renderGroup('missingItems', result.missing, 'No common gaps identified. Check the request with the client.');
+  renderCategories(result);
   $('briefEditor').value = result.brief;
   renderEditableLists(result);
+  updateClientMessage();
   $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -110,6 +143,13 @@ function questionsText() {
   return listValues('questionItems').map((text, index) => `${index + 1}. ${text}`).join('\n');
 }
 
+function updateClientMessage() {
+  const questions = questionsText();
+  $('messageEditor').value = questions
+    ? `Hi,\n\nThanks for sending the project request. Before I begin, could you please clarify a few details?\n\n${questions}\n\nOnce I have your answers, I can confirm the scope and next steps.\n\nThanks!`
+    : 'Hi,\n\nThanks for the project request. Could you confirm the remaining details before I begin?\n\nThanks!';
+}
+
 function allText() {
   if (!current) return '';
   const evidence = (items, label) => `${label}\n${items.map(x => `- ${x.label}${x.quote ? ` (source: “${x.quote}”)` : ''}`).join('\n') || '- None identified'}`;
@@ -122,6 +162,7 @@ function allText() {
     '', $('briefEditor').value.trim(),
     '', 'DELIVERABLES CHECKLIST', checklistText(),
     '', 'QUESTIONS FOR THE CLIENT', questionsText(),
+    '', 'MESSAGE FOR THE CLIENT', $('messageEditor').value.trim(),
   ].join('\n');
 }
 
@@ -163,5 +204,19 @@ $('copyBriefBtn').addEventListener('click', () => copyText($('briefEditor').valu
 $('copyChecklistBtn').addEventListener('click', () => copyText(checklistText(), 'Checklist'));
 $('copyQuestionsBtn').addEventListener('click', () => copyText(questionsText(), 'Questions'));
 $('copyAllBtn').addEventListener('click', () => copyText(allText(), 'Full review'));
+$('copyMessageBtn').addEventListener('click', () => copyText($('messageEditor').value, 'Client message'));
+$('refreshMessageBtn').addEventListener('click', () => { updateClientMessage(); showToast('Message updated from your questions'); });
+$('downloadBtn').addEventListener('click', () => {
+  if (!current) return;
+  const url = URL.createObjectURL(new Blob([allText()], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'briefready-review.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Review downloaded');
+});
 $('addChecklistBtn').addEventListener('click', () => { $('checklistItems').append(row('checklist', '')); $('checklistItems').lastElementChild.querySelector('textarea').focus(); });
 $('addQuestionBtn').addEventListener('click', () => { $('questionItems').append(row('question', '')); $('questionItems').lastElementChild.querySelector('textarea').focus(); });

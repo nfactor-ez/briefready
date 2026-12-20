@@ -51,6 +51,12 @@ test('excluded features keep the negation in their evidence', () => {
   assert.ok(!result.confirmed.some(x => x.label === 'login'));
 });
 
+test('unusual directly requested outputs still become evidence-backed deliverables', () => {
+  const result = analyzeRequest('Make a 3D Blender model of a mascot joke.');
+  assert.ok(result.confirmed.some(x => x.type === 'Deliverable' && x.quote === 'Make a 3D Blender model of a mascot joke'));
+  assert.ok(result.checklist.some(x => x.text.includes('3D Blender model')));
+});
+
 test('all cited phrases are exact substrings and missing points have no citation', () => {
   const result = analyzeRequest('We need a 5 page website with a contact form by 30 Dec 2026. The budget is ₹45,000.');
   for (const item of [...result.confirmed, ...result.unclear]) assert.ok(result.source.includes(item.quote), `${item.label} has invalid evidence`);
