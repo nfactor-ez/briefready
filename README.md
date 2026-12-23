@@ -22,7 +22,9 @@ This is a rules-based first version. It can miss unusual wording, languages othe
 
 ## Static hosting
 
-The app can be hosted as static files: `index.html`, `styles.css`, `app.mjs`, and `analyzer.mjs`. The included Node server is for local review. Host the contents of this directory at the site root; no build step is needed.
+The app can be hosted as static files: `index.html`, `styles.css`, `app.mjs`, `analyzer.mjs`, `hero-video.mp4`, and `bg-building.webp`. The included Node server is for local review. Host the contents of this directory at the site root; no build step is needed.
+
+The interface adapts the monochrome typography, floating pill navigation, and hero media from the user's E-Cell frontend project. The review workflow and BriefReady content are specific to this product.
 
 ## Round 2 changes from the plan
 
