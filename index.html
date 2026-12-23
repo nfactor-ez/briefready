@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#080a08">
   <meta name="description" content="Turn a client request into an evidence-backed, editable project brief.">
   <title>BriefReady — clarity before the build</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261223-3">
-  <script type="module" src="./app.mjs?v=20261223-3"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261223-2">
+  <script type="module" src="./app.mjs?v=20261223-2"></script>
 </head>
 <body>
   <div class="page-shell">
@@ -22,17 +22,21 @@
       </header>
 
       <section class="hero" aria-labelledby="hero-title">
-        <video class="hero-media" autoplay muted loop playsinline preload="none" poster="./bg-building.webp" aria-hidden="true"><source src="./hero-video.mp4" type="video/mp4"></video>
-        <div class="hero-shade" aria-hidden="true"></div>
-        <div class="hero-grain" aria-hidden="true"></div>
         <div class="hero-copy">
-          <div class="hero-kicker">BRIEFREADY · FROM CLIENT MESSAGE TO CLEAR SCOPE</div>
-          <h1 id="hero-title"><span>REQUESTS</span><span>INTO</span><span>BRIEFS.</span></h1>
-          <div class="hero-lower"><p>Turn a loose project request into a brief you can actually use. See what the client confirmed, what remains unclear, and what to ask next.</p>
-          <div class="hero-actions"><a class="hero-primary" href="#workspace">Review a request <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#how-it-works">How it works <span aria-hidden="true">↓</span></a></div></div>
+          <div class="hero-kicker"><span class="hero-kicker-line"></span> FROM CLIENT MESSAGE TO CLEAR SCOPE</div>
+          <h1 id="hero-title">Make the brief<br><em>before the build.</em></h1>
+          <p>Turn a loose client request into an editable project brief. See exactly what they asked for, what could mean several things, and what you still need to ask.</p>
+          <div class="hero-actions"><a class="hero-primary" href="#workspace">Review a request <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
+          <div class="hero-assurance"><span class="assurance-mark">✓</span> Every confirmed point traces back to the original message</div>
         </div>
-        <div class="hero-scroll" aria-hidden="true"><span></span>SCROLL TO EXPLORE</div>
+        <div class="hero-preview" aria-label="Example of a BriefReady review">
+          <div class="preview-window-bar"><span class="preview-window-icon">B<span>R</span></span><span>Request review</span><span class="preview-window-dots">•••</span></div>
+          <div class="preview-source"><span class="preview-label">THE CLIENT SAID</span><p>“Build a <mark>modern</mark> website <mark>quickly</mark>. We need a contact form.”</p></div>
+          <div class="preview-results"><div class="preview-result preview-confirmed"><span class="preview-status"><i></i> CONFIRMED</span><strong>Contact form</strong><small>“We need a contact form”</small></div><div class="preview-result preview-unclear"><span class="preview-status"><i></i> UNCLEAR</span><strong>“Modern” and “quickly”</strong><small>Style and timeline need a shared definition</small></div><div class="preview-result preview-missing"><span class="preview-status"><i></i> MISSING</span><strong>Page count & content owner</strong><small>Ask before estimating the work</small></div></div>
+          <div class="preview-bottom"><span><span class="preview-bottom-check">✓</span> Brief ready to edit</span><span>↗</span></div>
+        </div>
       </section>
+      <div class="hero-bottom"><span>01 / PASTE THE REQUEST</span><span class="hero-bottom-line"></span><span>02 / REVIEW THE EVIDENCE</span><span class="hero-bottom-line"></span><span>03 / EDIT & SHARE</span></div>
     </div>
 
     <main>
