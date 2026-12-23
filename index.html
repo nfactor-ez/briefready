@@ -3,39 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7ef">
+  <meta name="theme-color" content="#103e35">
   <meta name="description" content="Turn a client request into an evidence-backed, editable project brief.">
   <title>BriefReady — clarity before the build</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261220-2">
-  <script type="module" src="./app.mjs?v=20261220-2"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261223-1">
+  <script type="module" src="./app.mjs?v=20261223-1"></script>
 </head>
 <body>
   <div class="page-shell">
-    <header class="site-header">
-      <a class="brand" href="./" aria-label="BriefReady home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Brief<span class="brand-light">Ready</span></span></a>
-    </header>
+    <div class="top-stage">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="BriefReady home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Brief<span class="brand-light">Ready</span></span></a>
+        <nav class="header-nav" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#workspace">Workspace</a></nav>
+        <a class="header-cta" href="#workspace">Open workspace <span aria-hidden="true">↗</span></a>
+      </header>
 
-    <main>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <h1 id="hero-title">Good projects start with <em>better questions.</em></h1>
-          <p>Paste a client request. BriefReady pulls out what is actually stated, points to wording that needs clarification, and turns the gaps into a brief you can edit and send.</p>
+          <div class="hero-kicker"><span class="hero-kicker-line"></span> FROM CLIENT MESSAGE TO CLEAR SCOPE</div>
+          <h1 id="hero-title">Make the brief<br><em>before the build.</em></h1>
+          <p>Turn a loose client request into an editable project brief. See exactly what they asked for, what could mean several things, and what you still need to ask.</p>
+          <div class="hero-actions"><a class="hero-primary" href="#workspace">Review a request <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
+          <div class="hero-assurance"><span class="assurance-mark">✓</span> Every confirmed point traces back to the original message</div>
         </div>
-        <div class="hero-graphic" aria-hidden="true">
-          <div class="graphic-orbit orbit-one"></div><div class="graphic-orbit orbit-two"></div>
-          <div class="graphic-center"><div class="graphic-document"><span></span><span></span><span></span><span></span></div></div>
-          <div class="graphic-tag tag-one"><span class="tag-dot green"></span> Confirmed</div>
-          <div class="graphic-tag tag-two"><span class="tag-dot yellow"></span> Unclear</div>
-          <div class="graphic-tag tag-three"><span class="tag-dot coral"></span> Missing</div>
-          <div class="graphic-star star-one">✳</div><div class="graphic-star star-two">✦</div>
+        <div class="hero-preview" aria-label="Example of a BriefReady review">
+          <div class="preview-window-bar"><span class="preview-window-icon">B<span>R</span></span><span>Request review</span><span class="preview-window-dots">•••</span></div>
+          <div class="preview-source"><span class="preview-label">THE CLIENT SAID</span><p>“Build a <mark>modern</mark> website <mark>quickly</mark>. We need a contact form.”</p></div>
+          <div class="preview-results"><div class="preview-result preview-confirmed"><span class="preview-status"><i></i> CONFIRMED</span><strong>Contact form</strong><small>“We need a contact form”</small></div><div class="preview-result preview-unclear"><span class="preview-status"><i></i> UNCLEAR</span><strong>“Modern” and “quickly”</strong><small>Style and timeline need a shared definition</small></div><div class="preview-result preview-missing"><span class="preview-status"><i></i> MISSING</span><strong>Page count & content owner</strong><small>Ask before estimating the work</small></div></div>
+          <div class="preview-bottom"><span><span class="preview-bottom-check">✓</span> Brief ready to edit</span><span>↗</span></div>
         </div>
       </section>
+      <div class="hero-bottom"><span>01 / PASTE THE REQUEST</span><span class="hero-bottom-line"></span><span>02 / REVIEW THE EVIDENCE</span><span class="hero-bottom-line"></span><span>03 / EDIT & SHARE</span></div>
+    </div>
 
-      <section class="workspace" aria-label="Brief review workspace">
-        <div class="workspace-heading"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Turn the request into a plan</h2></div><p>One request at a time. Every “confirmed” point links back to the client’s words.</p></div>
+    <main>
+      <section id="how-it-works" class="process-section" aria-labelledby="process-title"><div class="process-heading"><span class="process-index">THE METHOD / 03 STEPS</span><h2 id="process-title">A better starting point for every project.</h2><p>No invented requirements. No silent guesses. Just a clear record of what the client said and what still needs a decision.</p></div><div class="process-grid"><article><span>01</span><h3>Paste the message</h3><p>Use the email or chat request as it arrived. The original wording stays beside the review, so nothing gets lost in translation.</p></article><article><span>02</span><h3>Separate fact from doubt</h3><p>Confirmed details include source quotes. Vague phrases and missing decisions get their own space, with categories for quick scanning.</p></article><article><span>03</span><h3>Shape the next conversation</h3><p>Edit the draft brief, checklist and prioritised questions. Copy a ready-to-send client message once it sounds like you.</p></article></div></section>
+
+      <section id="workspace" class="workspace" aria-label="Brief review workspace">
+        <div class="workspace-heading"><div><div class="section-kicker">THE WORKSPACE</div><h2>Start with the client’s words.</h2></div><p>One request at a time. Every confirmed point links back to what the client actually wrote.</p></div>
         <div class="workspace-grid">
           <aside class="input-column">
             <div class="panel request-panel">
