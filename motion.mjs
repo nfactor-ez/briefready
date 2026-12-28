@@ -5,6 +5,8 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
     ['.hero-copy h1', '.hero-copy > p', '.hero-actions'],
     ['.process-heading', '.process-grid article'],
     ['.workspace-heading', '.request-panel', '.empty-state'],
+    ['.result-intro', '.score-row', '.category-panel'],
+    ['.review-group', '.output-panel'],
   ];
 
   const observer = new IntersectionObserver(entries => {
@@ -27,6 +29,31 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
     }
   }
   document.documentElement.classList.add('motion-enabled');
+}
+
+const scrollProgress = document.getElementById('scrollProgress');
+if (scrollProgress) {
+  let pending = false;
+  const updateProgress = () => {
+    const available = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / available))})`;
+    if (!reducedMotion) {
+      const flow = Math.min(110, Math.max(0, window.scrollY * 0.09));
+      document.documentElement.style.setProperty('--flow-shift', `${flow}px`);
+      const lineProgress = Math.min(1, (window.scrollY + 260) / 1150);
+      document.documentElement.style.setProperty('--line-offset', `${1 - lineProgress}`);
+      document.documentElement.style.setProperty('--point-opacity', lineProgress > 0.48 ? '.9' : '0');
+    }
+    pending = false;
+  };
+  const scheduleProgress = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(updateProgress);
+  };
+  window.addEventListener('scroll', scheduleProgress, { passive: true });
+  window.addEventListener('resize', scheduleProgress);
+  updateProgress();
 }
 
 if (!reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {

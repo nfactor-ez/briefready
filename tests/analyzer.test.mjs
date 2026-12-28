@@ -32,6 +32,8 @@ test('client-provided assets are not mistaken for deliverables', () => {
   assert.ok(result.confirmed.some(x => x.label === 'online ordering'));
   assert.ok(result.checklist.some(x => x.text === 'Deliver website'));
   assert.ok(!result.checklist.some(x => x.text === 'Deliver logo'));
+  const ready = analyzeRequest('We need a private member portal. We have the logo and member list ready.');
+  assert.ok(!ready.checklist.some(x => x.text === 'Deliver logo'));
 });
 
 test('named pages enter the deliverables checklist', () => {
@@ -51,6 +53,40 @@ test('excluded features keep the negation in their evidence', () => {
   const result = analyzeRequest('Build a website with no login.');
   assert.ok(result.confirmed.some(x => x.label === 'No login' && x.quote.includes('no login')));
   assert.ok(!result.confirmed.some(x => x.label === 'login'));
+});
+
+test('a longer exclusion does not become a requested feature', () => {
+  const result = analyzeRequest('Build a clinic website with a contact form. Do not include online payments.');
+  assert.ok(result.confirmed.some(x => x.label === 'No payments' && x.quote === 'Do not include online payments.'));
+  assert.ok(!result.confirmed.some(x => x.label === 'payments'));
+  const contrast = analyzeRequest('Build a website with no login but include payments.');
+  assert.ok(contrast.confirmed.some(x => x.label === 'No login'));
+  assert.ok(contrast.confirmed.some(x => x.label === 'payments'));
+});
+
+test('video editing request identifies outputs, duration, format, and source owner', () => {
+  const result = analyzeRequest('Please edit a 60-second product video and three 15-second social clips. Add captions and export MP4 files. We will provide the raw footage.');
+  assert.ok(result.checklist.some(x => x.text === 'Deliver video'));
+  assert.ok(result.checklist.some(x => x.text === 'Deliver clips'));
+  assert.ok(result.confirmed.some(x => x.label === 'Output quantity' && x.quote.includes('three 15-second social clips')));
+  assert.ok(result.confirmed.some(x => x.label === 'Length or duration'));
+  assert.ok(result.confirmed.some(x => x.label === 'File format' && x.quote === 'MP4'));
+  assert.ok(result.confirmed.some(x => x.label === 'Client-provided materials'));
+});
+
+test('design, writing, and presentation requests produce non-website deliverables', () => {
+  const design = analyzeRequest('We need a logo and a two-page brand guide. Deliver SVG and PNG files.');
+  assert.ok(design.checklist.some(x => x.text === 'Deliver logo'));
+  assert.ok(design.checklist.some(x => x.text === 'Deliver brand guide'));
+  assert.ok(design.confirmed.some(x => x.label === 'File format' && x.quote === 'SVG and PNG'));
+  const writing = analyzeRequest('Please write four 800-word blog articles with two revision rounds.');
+  assert.ok(writing.checklist.some(x => x.text === 'Deliver blog articles'));
+  assert.ok(!writing.confirmed.some(x => x.type === 'Feature' && x.label === 'blog'));
+  assert.ok(writing.confirmed.some(x => x.label === 'Output quantity'));
+  assert.ok(writing.confirmed.some(x => x.label === 'Revision rounds'));
+  const deck = analyzeRequest('Design a 12-slide investor pitch deck and deliver a PDF.');
+  assert.ok(deck.checklist.some(x => x.text === 'Deliver presentation'));
+  assert.ok(deck.confirmed.some(x => x.label === 'Slide count' && x.quote === '12-slide'));
 });
 
 test('unusual directly requested outputs still become evidence-backed deliverables', () => {
