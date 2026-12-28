@@ -455,3 +455,47 @@ html[data-theme="portfolio"] .request-panel .panel-top h3{font-family:'Manrope',
 html[data-theme="portfolio"] .request-panel .field-label,html[data-theme="portfolio"] .request-panel textarea,html[data-theme="portfolio"] .request-panel .input-meta,html[data-theme="portfolio"] .request-panel .draft-controls,html[data-theme="portfolio"] .request-panel .text-button,html[data-theme="portfolio"] .request-panel .sample-menu-heading strong,html[data-theme="portfolio"] .request-panel .sample-menu-heading span,html[data-theme="portfolio"] .request-panel .sample-option strong,html[data-theme="portfolio"] .request-panel .sample-option span,html[data-theme="portfolio"] .request-panel .primary-button{font-family:'DM Sans',Arial,sans-serif}
 html[data-theme="portfolio"] .journey-nav button{justify-content:center;text-align:center;font-size:13px;letter-spacing:0}
 @media(max-width:760px){html[data-theme="portfolio"] .journey-nav button{font-size:11px}}
+
+/* Review overview: readable counts, two distinct actions, and usable filters. */
+html[data-theme="portfolio"] .result-intro h2{margin-top:0}
+html[data-theme="portfolio"] .score-row{display:grid;grid-template-columns:repeat(3,minmax(100px,1fr)) minmax(190px,1.55fr);align-items:stretch;margin-bottom:17px;background:#fff;border:1px solid #d7deef;border-radius:16px;box-shadow:0 12px 34px rgba(28,39,95,.045)}
+html[data-theme="portfolio"] .score-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:2px;padding:17px 20px;border-right:1px solid #e0e5f2}
+html[data-theme="portfolio"] .score-item::after{content:'';position:absolute;right:17px;top:18px;width:7px;height:7px;border-radius:50%;background:#2947ff}
+html[data-theme="portfolio"] .unclear-score::after{background:#d09538}
+html[data-theme="portfolio"] .missing-score::after{background:#d9796b}
+html[data-theme="portfolio"] .score-item strong{font:600 28px/1.15 'Manrope',Arial,sans-serif;letter-spacing:-.04em}
+html[data-theme="portfolio"] .score-item span{font:600 12px/1.4 'DM Sans',Arial,sans-serif;color:#606c83}
+html[data-theme="portfolio"] .score-caption{display:flex;align-items:center;margin:0;padding:17px 20px;background:#f7f8fd;color:#525d76;text-align:left;font:500 12px/1.5 'DM Sans',Arial,sans-serif}
+.review-tools{display:grid;gap:14px;margin-bottom:17px}
+html[data-theme="portfolio"] .review-tools .waiting-plan,html[data-theme="portfolio"] .review-tools .ai-panel{min-width:0;margin:0;padding:20px 23px;background:#fff;border:1px solid #d7deef;border-top:3px solid #2947ff;border-radius:16px;box-shadow:0 12px 34px rgba(28,39,95,.045)}
+html[data-theme="portfolio"] .review-tools .waiting-plan summary{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;min-height:0;font:600 19px/1.25 'Manrope',Arial,sans-serif;letter-spacing:-.035em}
+html[data-theme="portfolio"] .review-tools .waiting-plan summary strong{font:700 12px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:0}
+html[data-theme="portfolio"] .review-tools .waiting-plan-body{grid-template-columns:1fr;gap:11px;margin-top:18px;padding-top:17px}
+html[data-theme="portfolio"] .review-tools .waiting-plan h3{font-family:'Manrope',Arial,sans-serif}
+html[data-theme="portfolio"] .review-tools .ai-panel .action-panel-heading{display:flex;flex-direction:column;align-items:flex-start;gap:13px;margin-bottom:10px}
+html[data-theme="portfolio"] .review-tools .ai-panel .action-panel-heading h2{margin:4px 0 3px;font:600 19px/1.25 'Manrope',Arial,sans-serif;letter-spacing:-.035em}
+html[data-theme="portfolio"] .review-tools .ai-panel .action-panel-heading p{font-size:12px;line-height:1.45}
+html[data-theme="portfolio"] .review-tools .ai-panel .accent-button{align-self:flex-start;width:auto;max-width:none;padding:10px 15px;font-size:12px}
+html[data-theme="portfolio"] .review-tools .ai-panel .action-status{font-size:11px;line-height:1.45}
+html[data-theme="portfolio"] .category-panel{padding:18px 20px;margin-bottom:17px;border-radius:16px}
+html[data-theme="portfolio"] .category-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}
+html[data-theme="portfolio"] .category-title strong{font:600 16px/1.3 'Manrope',Arial,sans-serif}
+html[data-theme="portfolio"] .category-title span{font:400 11px/1.4 'DM Sans',Arial,sans-serif;text-align:right}
+html[data-theme="portfolio"] .category-filters{gap:8px}
+html[data-theme="portfolio"] .category-filter{padding:9px 13px;border-radius:8px;font:600 11px/1.2 'DM Sans',Arial,sans-serif;transition:background .2s,border-color .2s,transform .2s}
+html[data-theme="portfolio"] .category-filter:hover{transform:translateY(-2px)}
+html[data-theme="portfolio"] .category-filter b{margin-left:6px;font-weight:700;opacity:.7}
+@media(min-width:1450px){.review-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){html[data-theme="portfolio"] .score-row{grid-template-columns:repeat(3,minmax(0,1fr))}html[data-theme="portfolio"] .score-item{align-items:center;padding:14px 8px}html[data-theme="portfolio"] .score-item::after{right:8px;top:10px}html[data-theme="portfolio"] .score-item strong{font-size:23px}html[data-theme="portfolio"] .score-item span{font-size:10px}html[data-theme="portfolio"] .score-caption{grid-column:1/-1;border-top:1px solid #e0e5f2;padding:12px 15px}html[data-theme="portfolio"] .category-title{display:block}html[data-theme="portfolio"] .category-title span{display:block;text-align:left;margin-top:3px}html[data-theme="portfolio"] .review-tools .ai-panel .action-panel-heading{flex-direction:column;align-items:flex-start}html[data-theme="portfolio"] .review-tools .ai-panel .accent-button{align-self:flex-start;width:auto;max-width:none}}
+@media(prefers-reduced-motion:reduce){html[data-theme="portfolio"] .category-filter{transition:none}}
+
+/* Color is reserved for the three evidence states. */
+html[data-theme="portfolio"] .confirmed-score{background:#edf2ff}
+html[data-theme="portfolio"] .confirmed-score strong{color:#2d4ee3}
+html[data-theme="portfolio"] .confirmed-score::after{background:#4968f2}
+html[data-theme="portfolio"] .unclear-score{background:#fff7e9}
+html[data-theme="portfolio"] .unclear-score strong{color:#9d6714}
+html[data-theme="portfolio"] .unclear-score::after{background:#d39a39}
+html[data-theme="portfolio"] .missing-score{background:#fff0ee}
+html[data-theme="portfolio"] .missing-score strong{color:#b95755}
+html[data-theme="portfolio"] .missing-score::after{background:#dc7771}
