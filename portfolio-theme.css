@@ -427,3 +427,17 @@ html[data-theme="portfolio"] .stage-context ol{color:#56617b}
 @media(max-width:760px){.journey-nav button{padding:11px 9px;gap:6px;font-size:10px}}
 @media(max-width:430px){.journey-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-nav button:nth-child(3){border-left:0;border-top:1px solid #344036}.journey-nav button:nth-child(4){border-top:1px solid #344036}html[data-theme="portfolio"] .journey-nav{top:66px}html[data-theme="portfolio"] .journey-nav button:nth-child(3),html[data-theme="portfolio"] .journey-nav button:nth-child(4){border-top-color:#cbd3ed}.stage-actions{flex-wrap:wrap}.stage-actions .stage-next{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.stage-content:not([hidden]){animation:none}.journey-nav button{transition:none}}
+
+/* Request input: a calmer, more readable type hierarchy. */
+html[data-theme="portfolio"] .request-panel .panel-top{margin-bottom:24px}
+html[data-theme="portfolio"] .request-panel .panel-top h3{font:600 clamp(21px,2vw,25px)/1.25 'Space Grotesk',Arial,sans-serif;letter-spacing:-.045em}
+html[data-theme="portfolio"] .request-panel .field-label{font:600 13px/1.4 'Inter',Arial,sans-serif;letter-spacing:-.01em}
+html[data-theme="portfolio"] .request-panel textarea{font:400 15px/1.7 'Inter',Arial,sans-serif;letter-spacing:0}
+html[data-theme="portfolio"] .request-panel textarea::placeholder{color:#747f9b}
+html[data-theme="portfolio"] .request-panel .input-meta,html[data-theme="portfolio"] .request-panel .draft-controls{font-family:'Inter',Arial,sans-serif;font-size:12px;letter-spacing:0}
+html[data-theme="portfolio"] .request-panel .text-button{font:600 12px/1.4 'Inter',Arial,sans-serif}
+html[data-theme="portfolio"] .request-panel .sample-menu-heading strong{font:600 13px/1.4 'Inter',Arial,sans-serif}
+html[data-theme="portfolio"] .request-panel .sample-menu-heading span{font:400 11px/1.4 'Inter',Arial,sans-serif}
+html[data-theme="portfolio"] .request-panel .sample-option strong{font:600 12px/1.4 'Inter',Arial,sans-serif}
+html[data-theme="portfolio"] .request-panel .sample-option span{font:400 11px/1.45 'Inter',Arial,sans-serif}
+html[data-theme="portfolio"] .request-panel .primary-button{font:700 14px/1.3 'Inter',Arial,sans-serif}
